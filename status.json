@@ -1,0 +1,23 @@
+{
+  "updated_at": "2027-01-01T21:49:53+08:00",
+  "total": 5,
+  "ss": 2,
+  "vmess": 3,
+  "names": [
+    "SS-Moscow (莫斯科)",
+    "SS-San Jose (圣何塞)",
+    "VMess-Chicago (芝加哥)",
+    "VMess-Atlanta (亚特兰大)",
+    "VMess-Seattle (西雅图)"
+  ],
+  "sources": {
+    "https://4.weiwei.in/2020.html": {
+      "ok": true,
+      "nodes": 2
+    },
+    "https://4.weiwei.in/2023.html": {
+      "ok": true,
+      "nodes": 3
+    }
+  }
+}
