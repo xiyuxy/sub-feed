@@ -1,0 +1,56 @@
+name: 更新混合订阅
+
+on:
+  schedule:
+    # 每 6 小时运行一次 (UTC 时间): 对应北京时间 02:15 / 08:15 / 14:15 / 20:15
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-subscription
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 抓取节点并生成混合订阅
+        env:
+          SUB_OUT: ${{ github.workspace }}
+        run: python scripts/build_sub.py
+
+      - name: 提交并推送变更
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "订阅内容无变化, 跳过提交"
+          else
+            git add -A
+            git commit -m "auto: refresh nodes $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 请求 GitHub Pages 重新构建
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 用 GITHUB_TOKEN 推送的提交不一定会自动触发 Pages 构建, 这里显式请求一次
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" --jq '.status' || echo "已有构建在排队, 忽略"
