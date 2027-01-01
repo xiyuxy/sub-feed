@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
 
 concurrency:
   group: update-subscription
@@ -47,10 +46,3 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: 请求 GitHub Pages 重新构建
-        if: steps.commit.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # 用 GITHUB_TOKEN 推送的提交不一定会自动触发 Pages 构建, 这里显式请求一次
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" --jq '.status' || echo "已有构建在排队, 忽略"
