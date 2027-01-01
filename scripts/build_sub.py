@@ -210,7 +210,8 @@ def qx_subscription(ss_nodes, vmess_nodes) -> str:
         if not valid_uuid(c["id"]):
             continue  # 源站 UUID 不合规时跳过, 避免 QX 判为 Response invalid
         tag = re.sub(r"[^A-Za-z0-9_-]+", "", n["name"]) or "VMess"
-        parts = [f"vmess={c['add']}:{c['port']}, method=auto, password={c['id']}"]
+        # QX 的 vmess method 不接受 auto, 用解析器对 auto 的标准映射 aes-128-gcm
+        parts = [f"vmess={c['add']}:{c['port']}, method=aes-128-gcm, password={c['id']}"]
         if c["net"] == "ws":
             parts.append("obfs=wss" if c["tls"] == "tls" else "obfs=ws")
         if c["path"]:
