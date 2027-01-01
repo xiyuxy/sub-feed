@@ -182,6 +182,53 @@ def clash_yaml(ss_nodes, vmess_nodes) -> str:
     return "\n".join(lines)
 
 
+def split_ss_link(link: str):
+    """拆解 SIP002 的 ss:// 链接, 返回 (method, password, host, port)."""
+    userinfo, rest = link[5:].split("@", 1)
+    host, port = rest.split("#")[0].rsplit(":", 1)
+    method, pwd = base64.b64decode(userinfo).decode().split(":", 1)
+    return method, pwd, host, port
+
+
+def qx_subscription(ss_nodes, vmess_nodes) -> str:
+    """Quantumult X 原生节点格式订阅: 每行一条 shadowsocks= / vmess= 配置."""
+    lines = [
+        "# Quantumult X 节点订阅 (由 build_sub.py 自动生成)",
+        "# 用法: 设置 > 节点 > 节点资源 > 添加, 填入本文件 URL",
+    ]
+    for n in ss_nodes:
+        method, pwd, host, port = split_ss_link(n["link"])
+        tag = re.sub(r"\s+", "", n["name"])
+        lines.append(
+            f"shadowsocks={host}:{port}, method={method}, password={pwd}, "
+            f"fast-open=false, udp-relay=false, tag={tag}"
+        )
+    for n in vmess_nodes:
+        c = n["cfg"]
+        tag = re.sub(r"\s+", "", n["name"])
+        parts = [f"vmess={c['add']}:{c['port']}, method=auto, password={c['id']}"]
+        if c["net"] == "ws":
+            parts.append("obfs=wss" if c["tls"] == "tls" else "obfs=ws")
+        if c["path"]:
+            parts.append(f"obfs-uri={c['path']}")
+        if c["host"]:
+            parts.append(f"obfs-host={c['host']}")
+        if c["tls"] == "tls":
+            parts.append("tls-verification=true")
+        parts.extend(["fast-open=false", "udp-relay=false", f"tag={tag}"])
+        lines.append(", ".join(parts))
+    return "\n".join(lines) + "\n"
+
+
+def ss_only_subscription(ss_nodes) -> str:
+    """仅 SS 的订阅 (legacy ss:// 链接 Base64), Quantumult X 原生支持."""
+    lines = []
+    for n in ss_nodes:
+        method, pwd, host, port = split_ss_link(n["link"])
+        lines.append("ss://" + b64(f"{method}:{pwd}@{host}:{port}"))
+    return b64("\n".join(lines))
+
+
 def main() -> int:
     ss_nodes, vmess_nodes, source_status = [], [], {}
     for kind, url in SOURCES:
@@ -217,6 +264,8 @@ def main() -> int:
     (OUT / "mixed-links.txt").write_text("\n".join(links) + "\n", encoding="utf-8")
     (OUT / "mixed-subscription.txt").write_text(b64("\n".join(links)), encoding="utf-8")
     (OUT / "mixed-clash.yaml").write_text(clash_yaml(ss_nodes, vmess_nodes), encoding="utf-8")
+    (OUT / "qx-subscription.txt").write_text(qx_subscription(ss_nodes, vmess_nodes), encoding="utf-8")
+    (OUT / "ss-only-subscription.txt").write_text(ss_only_subscription(ss_nodes), encoding="utf-8")
 
     status = {
         "updated_at": datetime.now(TZ).isoformat(timespec="seconds"),
