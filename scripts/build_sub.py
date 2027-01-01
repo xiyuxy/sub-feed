@@ -190,22 +190,26 @@ def split_ss_link(link: str):
     return method, pwd, host, port
 
 
+def valid_uuid(value: str) -> bool:
+    """标准 VMess UUID 必须是 8-4-4-4-12 位十六进制字符."""
+    return bool(re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", value or ""))
+
+
 def qx_subscription(ss_nodes, vmess_nodes) -> str:
-    """Quantumult X 原生节点格式订阅: 每行一条 shadowsocks= / vmess= 配置."""
-    lines = [
-        "# Quantumult X 节点订阅 (由 build_sub.py 自动生成)",
-        "# 用法: 设置 > 节点 > 节点资源 > 添加, 填入本文件 URL",
-    ]
+    """Quantumult X 原生节点格式: 纯节点行, 不写注释/非 ASCII 字符, 跳过非法 UUID."""
+    lines = []
     for n in ss_nodes:
         method, pwd, host, port = split_ss_link(n["link"])
-        tag = re.sub(r"\s+", "", n["name"])
+        tag = re.sub(r"[^A-Za-z0-9_-]+", "", n["name"]) or "SS"
         lines.append(
             f"shadowsocks={host}:{port}, method={method}, password={pwd}, "
             f"fast-open=false, udp-relay=false, tag={tag}"
         )
     for n in vmess_nodes:
         c = n["cfg"]
-        tag = re.sub(r"\s+", "", n["name"])
+        if not valid_uuid(c["id"]):
+            continue  # 源站 UUID 不合规时跳过, 避免 QX 判为 Response invalid
+        tag = re.sub(r"[^A-Za-z0-9_-]+", "", n["name"]) or "VMess"
         parts = [f"vmess={c['add']}:{c['port']}, method=auto, password={c['id']}"]
         if c["net"] == "ws":
             parts.append("obfs=wss" if c["tls"] == "tls" else "obfs=ws")
