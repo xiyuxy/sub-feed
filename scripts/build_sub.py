@@ -268,7 +268,9 @@ def main() -> int:
     (OUT / "mixed-links.txt").write_text("\n".join(links) + "\n", encoding="utf-8")
     (OUT / "mixed-subscription.txt").write_text(b64("\n".join(links)), encoding="utf-8")
     (OUT / "mixed-clash.yaml").write_text(clash_yaml(ss_nodes, vmess_nodes), encoding="utf-8")
-    (OUT / "qx-subscription.txt").write_text(qx_subscription(ss_nodes, vmess_nodes), encoding="utf-8")
+    qx_text = qx_subscription(ss_nodes, vmess_nodes)
+    (OUT / "qx-subscription.txt").write_text(qx_text, encoding="utf-8")
+    (OUT / "qx.txt").write_text(qx_text, encoding="utf-8")  # 短路径, 便于 QX 直接订阅
     (OUT / "ss-only-subscription.txt").write_text(ss_only_subscription(ss_nodes), encoding="utf-8")
 
     status = {

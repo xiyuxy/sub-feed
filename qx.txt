@@ -1,0 +1,5 @@
+shadowsocks=46.17.46.115:31112, method=chacha20-ietf-poly1305, password=UPcojLuZ, fast-open=false, udp-relay=false, tag=SS-Moscow
+shadowsocks=192.3.59.213:31107, method=chacha20-ietf-poly1305, password=IaB8xlTm, fast-open=false, udp-relay=false, tag=SS-SanJose
+vmess=1.4bai.xyz:443, method=auto, password=ec1f594f-958e-4a61-beeb-b17bc8f9cada, obfs=wss, obfs-uri=/bdzpvws, obfs-host=1.4bai.xyz, tls-verification=true, fast-open=false, udp-relay=false, tag=VMess-Chicago
+vmess=5.4bai.xyz:443, method=auto, password=c3f5d264-4b19-4ad9-881a-b51a00c10100, obfs=wss, obfs-uri=/umugvws, obfs-host=5.4bai.xyz, tls-verification=true, fast-open=false, udp-relay=false, tag=VMess-Atlanta
+vmess=3.4bai.xyz:443, method=auto, password=80b3f505-4d09-4983-9395-02d4528721be, obfs=wss, obfs-uri=/fxtzvws, obfs-host=3.4bai.xyz, tls-verification=true, fast-open=false, udp-relay=false, tag=VMess-Seattle
