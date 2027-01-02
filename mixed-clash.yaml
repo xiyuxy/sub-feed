@@ -4,7 +4,7 @@ mode: rule
 log-level: info
 proxies:
   - {name: "SS-Moscow (莫斯科)", type: ss, server: "46.17.46.115", port: 31112, cipher: "chacha20-ietf-poly1305", password: "UPcojLuZ"}
-  - {name: "SS-San Jose (圣何塞)", type: ss, server: "192.3.59.213", port: 31107, cipher: "chacha20-ietf-poly1305", password: "IaB8xlTm"}
+  - {name: "SS-San Jose (圣何塞)", type: ss, server: "192.3.59.213", port: 35070, cipher: "chacha20-ietf-poly1305", password: "8HLQVVcg"}
   - {name: "VMess-Chicago (芝加哥)", type: vmess, server: "1.4bai.xyz", port: 443, uuid: "ec1f594f-958e-4a61-beeb-b17bc8f9cada", alterId: 0, cipher: auto, tls: true, servername: "1.4bai.xyz", network: "ws", ws-opts: {path: "/bdzpvws", headers: {Host: "1.4bai.xyz"}}}
   - {name: "VMess-Atlanta (亚特兰大)", type: vmess, server: "5.4bai.xyz", port: 443, uuid: "c3f5d264-4b19-4ad9-881a-b51a00c10100", alterId: 0, cipher: auto, tls: true, servername: "5.4bai.xyz", network: "ws", ws-opts: {path: "/umugvws", headers: {Host: "5.4bai.xyz"}}}
   - {name: "VMess-Seattle (西雅图)", type: vmess, server: "3.4bai.xyz", port: 443, uuid: "80b3f505-4d09-4983-9395-02d4528721be", alterId: 0, cipher: auto, tls: true, servername: "3.4bai.xyz", network: "ws", ws-opts: {path: "/fxtzvws", headers: {Host: "3.4bai.xyz"}}}
